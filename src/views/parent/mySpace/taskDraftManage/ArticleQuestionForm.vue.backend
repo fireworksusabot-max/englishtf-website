@@ -1,0 +1,100 @@
+<template>
+  <div class="article_question_form" v-if="isShow">
+    <el-row>
+      <el-col>
+        <el-switch v-model="isEdit"/>
+        <span class="isEdit_span"> 是否处于编辑状态</span>
+      </el-col>
+    </el-row>
+    <el-row class="ai_area_card"  v-for="(editItem, editIndex) in questionListForm" :key="editIndex">
+      <el-col :span="24">
+        <el-row>
+          <el-input v-if="isEdit"  class="question_title" v-model="editItem.questionStem" />
+          <span v-if="!isEdit" class="question_title">{{editItem.questionStem}}</span>
+        </el-row>
+        <el-row v-for="(item2, questionIndex) in editItem.options" :key="questionIndex">
+          <el-input v-if="isEdit" class="question_txt" v-model="editItem.options[questionIndex]" :key="index2"/>
+          <span v-if="!isEdit" class="question_txt">{{editItem.options[questionIndex]}}</span>
+        </el-row>
+      </el-col>
+    </el-row>
+  </div>
+</template>
+
+<script setup>
+
+
+const isShow = ref(false);
+const isEdit = ref(false);
+const questionListForm = ref([
+  // {
+  //   id: 0,
+  //   title: "What event is described in this section?",
+  //   questions: [
+  //     { text: "A. Donald Trump was impeached by the House of Representatives."},
+  //     { text: "B. Kamala Harris won the presidential election."},
+  //     { text: "C. Donald Trump was elected to another term as President."},
+  //     { text: "D. Donald Trump survived two assassination attempts."},
+  //   ]
+  // },
+  // {
+  //   id: 1,
+  //   title: "What historical achievement did Donald Trump accomplish according to this section?",
+  //   questions: [
+  //     { text: "A. He was the first president to survive an attack on the U.S. Capitol."},
+  //     { text: "B. He was the first president to announce a candidacy from Mar-a-Lago."},
+  //     { text: "C. He was the first president to be impeached twice."},
+  //     { text: "D. He became the first president since Grover Cleveland to lose and then win the office again four years later."},
+  //   ]
+  // },
+  // {
+  //   id: 2,
+  //   title: "What changes did Trump promise to make if elected for another term?",
+  //   questions: [
+  //     { text: "A. Mass deportation of undocumented migrants and imposing tariffs on foreign goods."},
+  //     { text: "B. Reducing taxes for the wealthy and increasing military spending."},
+  //     { text: "C. Increasing foreign aid and promoting renewable energy."},
+  //     { text: "D. Expanding healthcare coverage and improving education systems."},
+  //   ]
+  // },
+]);
+
+function getArticleQuestionList(taskId) {
+
+}
+
+function initArticleQuestionList(isShowValue, questionListValue) {
+  isShow.value = isShowValue;
+  questionListForm.value = questionListValue;
+}
+
+defineExpose({
+  initArticleQuestionList
+})
+</script>
+
+<style lang="scss" scoped>
+
+.article_question_form {
+  border: 1px solid #b9b8b8;
+  padding: 5px;
+
+  .ai_area_card {
+    background-color: #efeded;
+    margin: 10px 0 0 0;
+    padding: 0;
+
+    .question_title {
+      font-weight: bold;
+      font-size: 17px;
+    }
+
+
+  }
+}
+.question_txt {
+  font-size: 16px;
+  margin: 5px 0 5px 0;
+}
+
+</style>

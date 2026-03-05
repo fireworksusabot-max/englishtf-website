@@ -1,0 +1,48 @@
+<!--任务操作-->
+<template>
+  <div class="class_task_option" v-if="isShow">
+    <el-form-item label="开始时间" label-width="120" prop="beginDate">
+      <el-date-picker
+          v-model="classTaskForm.beginDate"
+          clearable="true"
+          date-format="MMM DD, YYYY"
+          format="YYYY-MM-DD HH:mm:ss"
+          placeholder="选择任务开始时间"
+          time-format="HH:mm"
+          type="datetime"
+      />
+    </el-form-item>
+    <el-form-item label="结束时间" label-width="120" prop="endDate">
+      <el-date-picker
+          v-model="classTaskForm.endDate"
+          clearable="true"
+          date-format="MMM DD, YYYY"
+          format="YYYY-MM-DD HH:mm:ss"
+          placeholder="选择任务开始时间"
+          time-format="HH:mm"
+          type="datetime"
+      />
+    </el-form-item>
+  </div>
+</template>
+
+<script setup>
+
+const isShow = ref(false);
+const classTaskForm = ref({});
+
+/** 获取classTask */
+function getClassTaskDate(isShowValue, data) {
+  isShow.value = isShowValue;
+  classTaskForm.value = data;
+}
+
+defineExpose({getClassTaskDate});
+</script>
+
+<style lang="scss" scoped>
+.class_task_option {
+  border: 1px solid #b9b8b8;
+  padding: 15px 5px 0 5px;
+}
+</style>

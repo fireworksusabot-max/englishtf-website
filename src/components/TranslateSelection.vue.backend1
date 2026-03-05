@@ -1,0 +1,264 @@
+<!--选择词数翻译文章-->
+<template>
+  <div v-if="isDesktop" @mouseup="handleMouseUp">
+    <slot></slot>
+    <div v-if="translation" :style="popupStyle" class="translation-popup">
+      {{ translation }}
+    </div>
+  </div>
+  <div
+      v-if="!isDesktop"
+      @mouseup="handleMouseUp"
+      @touchstart="handleTouchStart"
+      @touchmove="handleTouchMove"
+      @touchend="handleTouchEnd"
+      @contextmenu="preventContextMenu"
+      class="mobile-text-container"
+  >
+    <slot></slot>
+    <div v-if="translation" :style="popupStyle" class="translation-popup">
+      {{ translation }}
+    </div>
+  </div>
+</template>
+
+<script setup>
+import {useBreakpoints} from '@vueuse/core'
+
+const breakpoints = useBreakpoints({
+  mobile: 768,    // < 768px 视为移动端
+  tablet: 992,   // 768-992 视为平板
+  desktop: 1200   // > 992 视为PC
+})
+
+const isMobile = breakpoints.smaller('mobile')    // <768px
+const isTablet = breakpoints.between('mobile', 'desktop') // 768-1920px
+const isDesktop = breakpoints.greater('desktop')  // >1920px
+
+import {ref,defineExpose, reactive, onMounted, onBeforeUnmount, watch} from 'vue';
+
+const translation = ref(null);                    // 翻译
+const selectedText = ref('');                     // 划词
+const popupStyle = reactive({
+  position: 'absolute',
+  left: '0px',
+  top: '0px',
+  background: 'white',
+  border: '1px solid black',
+  padding: '10px',
+  zIndex: 1000,
+}); // 弹窗样式
+
+// 移动端触摸相关变量
+const touchStartTime = ref(0);
+const touchStartX = ref(0);
+const touchStartY = ref(0);
+const isLongPress = ref(false);
+const longPressTimer = ref(null);
+const LONG_PRESS_DURATION = 500; // 长按时间阈值（毫秒）
+const MOVE_THRESHOLD = 10; // 移动阈值（像素）
+
+/**
+ * 划词方法
+ * @returns {Promise<void>}
+ */
+const handleMouseUp = async () => {
+  const selection = window.getSelection();
+  selectedText.value = selection.toString().trim();
+  // if (selectedText) {
+  if (selectedText.value && selection.rangeCount > 0) {
+    const range = selection.getRangeAt(0);
+    const rect = range.getBoundingClientRect();
+    popupStyle.left = `${rect.left + window.scrollX}px`;
+    popupStyle.top = `${rect.bottom + window.scrollY}px`;
+
+    // 调用翻译 API
+    try {
+      // console.log('所划到的词=>', selectedText)
+      // const response = await axios.get('https://api.example.com/translate', {
+      //   params: { text: selectedText }
+      // });
+      // translation.value = response.data.translation;
+      // translation.value = selectedText;
+      translation.value = selectedText.value;
+    } catch (error) {
+      translation.value = 'Error translating text.';
+    }
+  } else {
+    translation.value = null;
+  }
+};
+
+const handleClickOutside = (event) => {
+  if (!event.target.closest('.translation-popup')) {
+    translation.value = null;
+  }
+};
+
+/**
+ * 处理触摸开始事件
+ */
+const handleTouchStart = (event) => {
+  touchStartTime.value = Date.now();
+  touchStartX.value = event.touches[0].clientX;
+  touchStartY.value = event.touches[0].clientY;
+  isLongPress.value = false;
+
+  // 清除之前的定时器
+  if (longPressTimer.value) {
+    clearTimeout(longPressTimer.value);
+  }
+
+  // 设置长按定时器
+  longPressTimer.value = setTimeout(() => {
+    isLongPress.value = true;
+    // 启用文本选择
+    enableTextSelection();
+  }, LONG_PRESS_DURATION);
+};
+
+/**
+ * 处理触摸移动事件
+ */
+const handleTouchMove = (event) => {
+  if (!isLongPress.value) {
+    const moveX = Math.abs(event.touches[0].clientX - touchStartX.value);
+    const moveY = Math.abs(event.touches[0].clientY - touchStartY.value);
+
+    // 如果移动距离超过阈值，取消长按
+    if (moveX > MOVE_THRESHOLD || moveY > MOVE_THRESHOLD) {
+      if (longPressTimer.value) {
+        clearTimeout(longPressTimer.value);
+        longPressTimer.value = null;
+      }
+    }
+  }
+  // 不阻止默认行为，保持滚动功能
+};
+
+/**
+ * 处理触摸结束事件
+ */
+const handleTouchEnd = (event) => {
+  // 清除长按定时器
+  if (longPressTimer.value) {
+    clearTimeout(longPressTimer.value);
+    longPressTimer.value = null;
+  }
+
+  // 如果是长按后的触摸结束，处理文本选择
+  if (isLongPress.value) {
+    setTimeout(() => {
+      handleTextSelection();
+    }, 100);
+  }
+
+  isLongPress.value = false;
+};
+
+/**
+ * 阻止默认的上下文菜单（长按菜单）
+ */
+const preventContextMenu = (event) => {
+  event.preventDefault();
+  return false;
+};
+
+/**
+ * 启用文本选择
+ */
+const enableTextSelection = () => {
+  const container = document.querySelector('.mobile-text-container');
+  if (container) {
+    container.style.userSelect = 'text';
+    container.style.webkitUserSelect = 'text';
+  }
+};
+
+/**
+ * 处理文本选择
+ */
+const handleTextSelection = () => {
+  const selection = window.getSelection();
+  const text = selection.toString().trim();
+
+  if (text && selection.rangeCount > 0) {
+    selectedText.value = text;
+    const range = selection.getRangeAt(0);
+    const rect = range.getBoundingClientRect();
+
+    // 调整弹窗位置，确保在屏幕内
+    let left = rect.left + window.scrollX;
+    let top = rect.bottom + window.scrollY + 10;
+
+    // 防止弹窗超出屏幕右边界
+    if (left + 200 > window.innerWidth) {
+      left = window.innerWidth - 220;
+    }
+
+    // 防止弹窗超出屏幕下边界
+    if (top + 100 > window.innerHeight + window.scrollY) {
+      top = rect.top + window.scrollY - 110;
+    }
+
+    popupStyle.left = `${left}px`;
+    popupStyle.top = `${top}px`;
+
+    translation.value = text;
+  }
+};
+const emit = defineEmits(['update:translateText'])
+watch(selectedText,(newValue, oldValue)=>{
+  emit('update:translateText', selectedText.value);
+})
+onMounted(() => {
+  document.addEventListener('click', handleClickOutside);
+
+  // 移动端禁用默认的文本选择
+  if (!isDesktop.value) {
+    const container = document.querySelector('.mobile-text-container');
+    if (container) {
+      container.style.userSelect = 'none';
+      container.style.webkitUserSelect = 'none';
+      container.style.webkitTouchCallout = 'none';
+    }
+  }
+});
+
+onBeforeUnmount(() => {
+  document.removeEventListener('click', handleClickOutside);
+
+  // 清除定时器
+  if (longPressTimer.value) {
+    clearTimeout(longPressTimer.value);
+  }
+});
+defineExpose({
+  selectedText
+})
+</script>
+
+<style scoped>
+.translation-popup {
+  box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+  max-width: 200px;
+  word-wrap: break-word;
+}
+
+.mobile-text-container {
+  /* 默认禁用文本选择 */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  /* 保持触摸滚动 */
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y pan-x; /* 允许平移但禁用其他手势 */
+}
+
+/* 当需要选择文本时的样式 */
+.mobile-text-container.text-selectable {
+  user-select: text;
+  -webkit-user-select: text;
+}
+</style>

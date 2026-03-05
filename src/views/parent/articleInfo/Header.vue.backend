@@ -1,0 +1,413 @@
+<!--教师-文章详情-Header-->
+<template>
+  <div style="width: 100%;height: 100%">
+    <el-row >
+      <el-col :span="2">
+        <div class="logo" @click="onLogo">
+          <!--<svg  xmlns="http://www.w3.org/2000/svg" viewBox="0 0 606.7 131.2" role="img" aria-hidden="true" class="css-6vb1g2-Wc"><path fill="#0A6EFA" d="M110.6 110.6H69V20.7h20.9c11.4 0 20.7 9.3 20.7 20.7v69.2zm-48.5-.1H20.6V20.6h41.5v89.9zM0 131.2h131.2V0H0v131.2zm266.4-68.6c6.4 0 11.7 3.1 14 9.2H252c2.5-5.7 8.2-9.3 14.4-9.2m12 28.3c-2.1 4-5.9 6.4-12.2 6.4-8.3 0-13.7-4.8-15.4-11.9h46.5V80c0-17.7-13.1-32.3-31.1-32.3-17.3 0-31.1 14.3-31.1 32.1s12.1 32.1 31 32.1c15.2 0 25-7.9 30-20.9l-17.7-.1zm90.5-2.7-12.5-39.3h-16.2L326 88.1l-11.8-39.2h-16.7l19.5 61.6h16l14.7-39.3 13.3 39.3h15.9l21.6-61.6h-16.3zM205.8 47.7c-6.5-.1-12.7 3-16.6 8.1v-6.9h-16.4v61.6h16.5V76.9c0-10.3 5.2-14.8 11.5-14.8 7.3 0 11 4.8 11 13.1v35.3h16.7V72.9c0-15.9-8.5-25.2-22.7-25.2M520 21.1h16.5v89.3H520zm55.3 75.1c-9.2 0-16.1-7.2-16.1-16.6s7-16.5 16.1-16.5c8.9 0 15.4 7.4 15.4 16.5s-6.5 16.6-15.4 16.6m14.9-47.3v6c-4-4.3-10.1-7.3-17.9-7.3-13.6 0-29.2 10.2-29.2 32.1s16.2 32.1 29 32.1c7 .1 13.7-2.9 18.2-8.2v6.9h16.5V48.9h-16.6zm-108 13.5c6.4 0 11.7 3.1 14 9.2h-28.4c2.5-5.6 8.2-9.2 14.4-9.2m12 28.3c-2.1 4-5.9 6.4-12.2 6.4-8.3 0-13.7-4.8-15.4-11.9h46.5v-5.4c0-17.7-13.1-32.3-31.1-32.3-17.3 0-31.1 14.3-31.1 32.1s12.1 32.1 31 32.1c15.2 0 25-7.9 30-20.9l-17.7-.1zm-62-17.4c-7.3-2.6-14.6-3.2-14.6-6.8 0-2.6 1.9-4.9 6-4.9 3.8 0 6.5 1.5 6.8 5.9h16c-.6-13.3-10.1-19.8-23.3-19.8-13.7 0-22 8-22 18.7 0 11.3 7.5 15.8 14.8 18.2 7.3 2.5 14.8 3.2 14.8 7 0 3.4-1.8 5.4-6.5 5.4-3.8 0-7-1.7-7.3-6.2h-16.6c.4 14 8.5 20.9 23.9 20.9 14.8 0 22.4-9.6 22.4-20.3.1-11.1-7.2-15.5-14.4-18.1"></path></svg>-->
+          <!--<img src="@/assets/logo/EF-LOGO.png" height="60" />-->
+          <img src="@/assets/logo/EnglishTF_logo.svg" height="60" />
+        </div>
+      </el-col>
+      <el-col :span="4">
+        <div>
+          <!--<a-menu-->
+          <!--    class="header_menu"-->
+          <!--    :selectedKeys="selectedKeys"-->
+          <!--    theme="light"-->
+          <!--    mode="horizontal"-->
+          <!--    @click="onHomeItem"-->
+          <!--    :style="{ lineHeight: '64px' }">-->
+          <!--  &lt;!&ndash;首页-START&ndash;&gt;-->
+          <!--  <a-menu-item key="HOME_MENU_ITEM" @click="onLogo">-->
+          <!--    <HomeOutlined />首页-->
+          <!--  </a-menu-item>-->
+          <!--  &lt;!&ndash;<a-menu-item key="MYSPACE_MENU_ITEM" @click="onMySpace">&ndash;&gt;-->
+          <!--  &lt;!&ndash;  <AppstoreOutlined />我的空间&ndash;&gt;-->
+          <!--  &lt;!&ndash;</a-menu-item>&ndash;&gt;-->
+          <!--</a-menu>-->
+          <a-menu
+              :items="leftTabsValue"
+              :selectedKeys="leftSelectedKeys"
+              class="header_menu"
+              mode="horizontal"
+              theme="light"
+              :style="{ lineHeight: '64px' }"
+              @click="onLeftItem"/>
+        </div>
+      </el-col>
+      <el-col :span="9">
+        <div>
+          <a-menu
+              class="header_menu"
+              :selectedKeys="selectedKeys"
+              theme="light"
+              mode="horizontal"
+              :style="{ lineHeight: '64px' }">
+            <!--首页-START-->
+            <!--<a-menu-item key="HOME_MENU_ITEM" @click="onLogo">-->
+            <!--  <HomeOutlined />首页-->
+            <!--</a-menu-item>-->
+            <!--<a-menu-item key="MYSPACE_MENU_ITEM" @click="onHome">-->
+            <!--  <AppstoreOutlined />我的空间-->
+            <!--</a-menu-item>-->
+            <!--首页-END-->
+
+            <a-menu-item v-for="(item,index) in tabsValue" :key="item.articleTypeId" @click="onItem(item)">{{item.articleTypeName}}</a-menu-item>
+          </a-menu>
+        </div>
+
+      </el-col>
+      <el-col :span="5">
+        <div class="header_input">
+          <div class="input-wrapper">
+            <el-input
+                v-model="keyword"
+                @input="autoCompletion"
+                placeholder="Please Input"
+                clearable
+                style="width: 340px">
+              <template #append>
+                <el-button :icon="Search" @click="onSearch"/>
+              </template>
+            </el-input>
+            <el-row v-if="showDig" class="autoCompletion-container">
+              <div
+                  v-for="(item,index) in autoCompletionDataList"
+                  :key="index"
+                  class="autoCompletion-list"
+                  @click="autoCompletionClick(item)"
+              >
+                <span>{{ item }}</span>
+              </div>
+            </el-row>
+          </div>
+        </div>
+      </el-col>
+
+      <el-col :span="2">
+        <div class="header_right_icon" @click="onMessage">
+          <el-badge is-dot>
+          <img src="@/assets/images/student/icon/message.png" style="width: 25px;" />
+          <span style="cursor: pointer;font-size: 18px;">Message</span>
+          </el-badge>
+        </div>
+      </el-col>
+      <el-col :span="2">
+        <div class="avatar-container">
+          <el-dropdown class="right-menu-item hover-effect" trigger="click" @command="handleCommand">
+            <div class="avatar-wrapper">
+              <img :src="userStore.avatar" class="user-avatar"/>
+              <el-icon>
+                <caret-bottom/>
+              </el-icon>
+            </div>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item command="logout" divided>
+                  <span>退出登录</span>
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+        </div>
+      </el-col>
+    </el-row>
+
+    <!-- 消息-START -->
+    <MessageInfo ref="messageInfo"/>
+    <!-- 消息-END -->
+  </div>
+</template>
+
+<script setup>
+import useUserStore from '@/store/modules/user';
+import {getUserProfile} from "@/api/system/user";
+import { Search } from '@element-plus/icons-vue';
+import {ElMessageBox} from "element-plus";
+import {ref, watch} from "vue";
+import {listArticleType} from "@/api/article/articleType.js";
+import { useRouter } from 'vue-router'
+import useArticleTypeStore from '@/store/modules/articleInfoType.js';
+import {storeToRefs} from "pinia";
+import {AppstoreOutlined, HomeOutlined} from '@ant-design/icons-vue';
+import MessageInfo from '@/layout/components/messageInfo/index.vue';
+import {getAutoCompletionDataList} from "../../../api/es/articleSearchController.js";
+
+const autoCompletionDataList = ref([])
+const articleTypeStore = useArticleTypeStore();
+const {articleType} = storeToRefs(articleTypeStore);
+const router = useRouter()
+const userStore = useUserStore()
+const selectedKeys = ref(['']);
+const activeTab = ref("userinfo");
+const messageInfo = ref();
+const state = reactive({
+  user: {},
+  roleGroup: {},
+  postGroup: {}
+});
+// 菜单数据
+const tabsValue = ref([])
+const emit = defineEmits(['handleSearchArticleInfoList','handleGetArticleListByTypeId'])
+const showDig = ref(false)
+const keyword = ref('')
+const leftTabsValue = ref([
+  {
+    key: 'home',
+    icon: () => h(HomeOutlined),
+    label: 'Home',
+    title: 'Home',
+  },
+  {
+    key: 'mySpace',
+    icon: () => h(AppstoreOutlined),
+    label: 'My Space',
+    title: 'My Space',
+  }
+])
+const leftSelectedKeys =ref([''])
+
+watch(
+    [
+      () => articleTypeStore.articleType.keyWord,
+      () => articleTypeStore.articleType.articleTypeId
+    ],
+    ([newKeyWord, newArticleTypeId], [oldKeyWord, oldArticleTypeId]) => {
+      if (!newKeyWord) {
+        keyword.value = ''
+      }
+      if (newArticleTypeId && (newArticleTypeId !== oldArticleTypeId)) {
+        emit('handleGetArticleListByTypeId', newArticleTypeId)
+      }
+    }
+)
+
+//获取文字类型列表
+function getTextTypeList(req) {
+  listArticleType(req).then(res=>{
+    if (res.code === 200){
+      tabsValue.value = res.rows
+    }
+  })
+}
+
+
+// 点击菜单项
+function onLeftItem({key}) {
+  articleTypeStore.cleanKeyWord()
+  selectedKeys.value= ['']
+  leftSelectedKeys.value = [key];
+
+  switch (key) {
+      // 首页
+    case 'home': {
+      onLogo()
+      break;
+    }
+      // 我的空间
+    case 'mySpace': {
+      // const resolvedRoute = router.resolve('/teacher/mySpace/classGroupManage');
+      const resolvedRoute = router.resolve('/teacher/mySpace');
+      window.open(resolvedRoute.href, '_blank');
+      break;
+    }
+  }
+}
+
+// 点击菜单项
+function onItem(item) {
+  leftSelectedKeys.value = [''];
+  articleTypeStore.cleanKeyWord()
+  articleTypeStore.setArticleType(item.articleTypeId, item.articleTypeName)
+  router.push('/teacher/typeJumpView')
+  // router.push('/teacher/typeJumpView/'+item.articleTypeId)
+  // console.log('item.articleTypeId',item.articleTypeId)
+  selectedKeys.value= [item.articleTypeId]
+  // console.log(item.articleTypeId)
+  // console.log(item.articleTypeName)
+}
+
+/** 自动补全函数 */
+const autoCompletion = () => {
+  if (keyword.value === '') {
+    showDig.value = false
+    return
+  }
+  getAutoCompletionDataList(keyword.value).then(res => {
+    showDig.value = true
+    autoCompletionDataList.value = res
+  })
+}
+// 自动补全项点击事件
+const autoCompletionClick = (item) => {
+  keyword.value = item
+  showDig.value = false
+  onSearch() // 点击建议项后自动搜索
+}
+
+/** 点击search */
+function onSearch() {
+  if (keyword.value) {
+    emit('handleSearchArticleInfoList', keyword.value)
+  }
+}
+
+/** 点击消息 */
+function onMessage() {
+  messageInfo.value.reset("Message", "正确", true);
+}
+
+function onLogo() {
+  selectedKeys.value = 'HOME_MENU_ITEM';
+  router.push("/teacher");
+}
+
+
+// function onMySpace() {
+//   selectedKeys.value = 'MYSPACE_MENU_ITEM';
+//   router.push("/teacher/mySpace");
+// }
+function getUser() {
+  getUserProfile().then(response => {
+    state.user = response.data;
+    state.roleGroup = response.roleGroup;
+    state.postGroup = response.postGroup;
+  });
+};
+function logout() {
+  ElMessageBox.confirm('确定注销并退出系统吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    userStore.logOut().then(() => {
+      location.href = '/index';
+    })
+  }).catch(() => {
+  });
+}
+function handleCommand(command) {
+  switch (command) {
+    case "logout":
+      logout();
+      break;
+    default:
+      break;
+  }
+}
+
+onMounted(()=>{
+  getUser();
+  keyword.value = articleType.value.keyWord
+  getTextTypeList(null);
+})
+
+
+</script>
+<style lang='scss' scoped>
+:where(.css-dev-only-do-not-override-16pw25h).ant-menu-dark {
+  background-color: #FFFFFF;
+  color: #000000;
+}
+
+.logo {
+  display: flex;
+  align-items: center; /* 垂直居中 */
+  width: 15vw;
+  height: 100%;
+  //padding: 2vh 0 2vh 2vw;
+  cursor: pointer;
+}
+
+:deep(.ant-menu-title-content) {
+  font-size: 18px;
+}
+
+.user_info {
+  width: 100%;
+}
+
+.header_input {
+  display: flex;             /* 启用 Flexbox 布局 */
+  margin-right: 1vw;
+  align-items: center;       /* 让子元素在垂直方向上居中对齐 */
+  height: 100%;
+}
+.header_menu {
+
+  display: flex;             /* 启用 Flexbox 布局 */
+  align-items: center;       /* 让子元素在垂直方向上居中对齐 */
+  height: 100%;
+}
+
+.input-wrapper {
+  position: relative; /* 为绝对定位的子元素提供定位上下文 */
+  width: 340px;
+}
+
+// 自动补全
+.autoCompletion-container {
+  position: absolute; /* 绝对定位，脱离文档流 */
+  top: 100%; /* 定位到父容器底部 */
+  left: 0;
+  right: 0;
+  margin: -1px 0 0 0; /* 负边距让上边框与输入框下边框重合 */
+  width: 100%;
+  background: white;
+  border: 1px solid #dcdfe6;
+  z-index: 999;
+
+  .autoCompletion-list {
+    padding: 5px;
+  }
+
+  .autoCompletion-list span {
+    font-size: 14px;
+    font-weight: normal;
+    color: #999999;
+  }
+
+  .autoCompletion-list:hover {
+    cursor: pointer;
+    background: #e8e7e7;
+    //background: rgb(255, 223, 198);
+  }
+}
+
+.header_right_icon {
+  margin-left: 1vw;
+  display: flex;             /* 启用 Flexbox 布局 */
+  justify-content: flex-end; /* 让子元素在水平方向上靠右对齐 */
+  align-items: center;       /* 让子元素在垂直方向上居中对齐 */
+  height: 100%;
+}
+// 页眉_顶部栏_右侧_用户头像
+.avatar-container {
+  //margin-right: 40px;
+  margin-right: 30px;
+  justify-content: flex-end;
+  display: flex;
+  align-items: center;
+  .avatar-wrapper {
+    margin-top: 5px;
+    position: relative;
+
+    .user-avatar {
+      cursor: pointer;
+      width: 45px;
+      height: 45px;
+      border-radius: 10px;
+    }
+
+    i {
+      cursor: pointer;
+      position: absolute;
+      right: -20px;
+      top: 25px;
+      font-size: 12px;
+    }
+  }
+}
+
+</style>

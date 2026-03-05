@@ -1,0 +1,135 @@
+<!--通过单词本翻译文章-->
+<template>
+  <div>
+    <el-row>
+      <el-col :span="24">
+        <p v-html="articletypingText"></p>
+      </el-col>
+    </el-row>
+  </div>
+</template>
+
+<script setup>
+import {ref} from "vue";
+import {ElMessage} from "element-plus";
+
+const articletypingText = ref('');
+
+const fetchData = async (articleValue, dictionaryType) => {
+  articletypingText.value = '';
+  console.log('文本数据=>', articleValue)
+  console.log('字典类型=>', dictionaryType)
+  // const response = await fetch("http://localhost:8081/translate/toefl/translateTOEFL", {
+  const response = await fetch("http://localhost:8081/translate/toefl/translateByDictionary", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded"
+    },
+    body: new URLSearchParams({
+      articleQuery: articleValue
+    })
+  });
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder("utf-8");
+
+  let done = false;
+
+  while (!done) {
+    const { value, done: readerDone } = await reader.read();
+    done = readerDone;
+    const chunk = decoder.decode(value, { stream: true });
+
+    // 去掉 "data: " 前缀
+    const lines = chunk.split("\n");
+    lines.forEach(line => {
+      if (line.startsWith("data:")) {
+        articletypingText.value += line.replace("data:", "");
+      }
+    });
+  }
+
+  if (done) {
+    ElMessage.success("The Dictionary Overview is complete!")
+  }
+};
+
+defineExpose({ fetchData });
+</script>
+
+
+<!--通过单词本翻译文章-->
+<template>
+  <div @mouseup="handleMouseUp">
+    <slot></slot>
+    <div v-if="translation" :style="popupStyle" class="translation-popup">
+      {{ translation }}
+    </div>
+  </div>
+</template>
+
+<script setup>
+import {ref,defineExpose, reactive, onMounted, onBeforeUnmount, watch} from 'vue';
+
+const translation = ref(null);                    // 翻译
+const selectedText = ref('');                     // 划词
+const popupStyle = reactive({
+  position: 'absolute',
+  left: '0px',
+  top: '0px',
+  background: 'white',
+  border: '1px solid black',
+  padding: '10px',
+  zIndex: 1000,
+}); // 弹窗样式
+
+/**
+ * 划词方法
+ * @returns {Promise<void>}
+ */
+const handleMouseUp = async () => {
+  const selection = window.getSelection();
+  selectedText.value = selection.toString().trim();
+  if (selectedText) {
+    const range = selection.getRangeAt(0);
+    const rect = range.getBoundingClientRect();
+    popupStyle.left = `${rect.left + window.scrollX}px`;
+    popupStyle.top = `${rect.bottom + window.scrollY}px`;
+
+    // 调用翻译 API
+    try {
+      translation.value = selectedText;
+    } catch (error) {
+      translation.value = 'Error translating text.';
+    }
+  } else {
+    translation.value = null;
+  }
+};
+
+const handleClickOutside = (event) => {
+  if (!event.target.closest('.translation-popup')) {
+    translation.value = null;
+  }
+};
+const emit = defineEmits(['update:translateText'])
+watch(selectedText,(newValue, oldValue)=>{
+  emit('update:translateText', selectedText.value);
+})
+onMounted(() => {
+  document.addEventListener('click', handleClickOutside);
+});
+
+onBeforeUnmount(() => {
+  document.removeEventListener('click', handleClickOutside);
+});
+defineExpose({
+  selectedText
+})
+</script>
+
+<style scoped>
+.translation-popup {
+  box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+}
+</style>

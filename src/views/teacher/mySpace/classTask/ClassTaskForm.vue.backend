@@ -1,0 +1,23 @@
+<!--班级任务form-->
+<template>
+
+</template>
+
+<script setup>
+
+const classTaskForm = ref({});    // 班级任务form
+/**
+ * 表单重置
+ * @param classTaskFormValue    班级任务form
+ */
+function initClassForm(classTaskFormValue) {
+  classTaskForm.value = classTaskFormValue;
+}
+defineExpose({
+  initClassForm
+})
+</script>
+
+<style scoped>
+
+</style>
